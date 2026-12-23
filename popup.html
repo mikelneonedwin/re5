@@ -79,6 +79,16 @@
       font-weight: 600;
       color: #111827;
     }
+    select#concurrencyTarget {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      background-color: #f9fafb;
+      cursor: pointer;
+    }
     .note {
       font-size: 12px;
       color: #6b7280;
@@ -136,8 +146,12 @@
   </div>
 
   <div class="stat-row">
-    <span>Concurrency limit:</span>
-    <span class="stat-value" id="concurrencyTarget">5</span>
+    <label for="concurrencyTarget">Concurrency limit:</label>
+    <select id="concurrencyTarget" class="stat-value">
+      <option value="5">5</option>
+      <option value="8">8</option>
+      <option value="10">10</option>
+    </select>
   </div>
 
   <div class="button-group">
@@ -145,7 +159,7 @@
   </div>
 
   <div class="note">
-    When enabled, the extension watches your downloads in real time and automatically resumes up to 5 interrupted downloads in FIFO order whenever active downloads fall below capacity.
+    When enabled, the extension watches your downloads in real time and automatically resumes interrupted downloads up to your chosen concurrency limit in FIFO order whenever active downloads fall below capacity.
   </div>
 
   <script src="popup.js"></script>

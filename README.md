@@ -6,7 +6,8 @@ A Chromium browser extension that monitors download queues and automatically res
 
 - **Hook-Driven Reactivity**: Hooks directly into `chrome.downloads.onCreated` and `chrome.downloads.onChanged` to react immediately to connection drops and completions.
 - **40-Second Periodic Backup**: Registers a `chrome.alarms` periodic check every 40 seconds (`40 / 60` minutes) to catch any edge cases or missed wakeups comfortably beyond Chromium's 30-second throttling clamp.
-- **Stall Watchdog & Socket Timeout Detection**: Tracks byte progression (`bytesReceived`) across in-progress downloads. If a resumed download hangs at 0 B/s due to an unrecoverable half-open socket or expired media token, the watchdog flags it after 60 seconds without byte movement, decrements the active concurrency count, and pulls the next viable download from the queue so stalled items never starve your 5-download pipeline.
+- **Stall Watchdog & Socket Timeout Detection**: Tracks byte progression (`bytesReceived`) across in-progress downloads. If a resumed download hangs at 0 B/s due to an unrecoverable half-open socket or expired media token, the watchdog flags it after 60 seconds without byte movement, decrements the active concurrency count, and pulls the next viable download from the queue so stalled items never starve your configured download pipeline.
+- **Configurable Concurrency Limit**: Choose 5, 8, or 10 active downloads from the popup (5 by default). The choice is saved in `chrome.storage.local.targetConcurrency` and applied immediately to background reconciliation.
 - **Rapid Retry Prevention**: Features a 5-second per-item debounce cooldown so sustained internet outages cannot trigger a runaway CPU loop.
 - **Clear Completed from History**: Optional toggle (session-only, off by default) that removes finished download records from `helium://downloads/` via `chrome.downloads.erase({ id })` immediately upon completion, leaving the downloaded file intact on your disk without cluttering the browser history. Because it is backed by `chrome.storage.session`, it automatically resets to off whenever the browser is closed.
 - **On-Demand Activation**: Controlled via a toggle in the extension popup. When toggled on, it marks the session start time so it only rescues current batch downloads rather than historical failures from days prior.
@@ -39,5 +40,6 @@ cd re5
 3. Click the extension icon to view the popup interface:
    - **Monitoring Active**: Toggles background queue monitoring on or off.
    - **Clear Completed from History**: Session-only toggle. When turned on, finished downloads are immediately removed from your browser's download shelf (`chrome://downloads` or `helium://downloads`) without deleting the files from disk. It automatically turns off whenever the browser closes.
-   - **Run Check Now**: Immediately triggers a check and resumes up to 5 interrupted downloads in parallel.
+   - **Concurrency limit**: Picker for 5, 8, or 10 active downloads (default 5), saved across browser restarts.
+   - **Run Check Now**: Immediately triggers a check and resumes interrupted downloads in parallel up to the chosen concurrency limit.
 4. Whenever you pull updates from Git (`git pull`), return to the extensions page and click the reload icon on the `re5` card.

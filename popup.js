@@ -24,7 +24,7 @@ async function refreshStats() {
 
   monitorToggle.checked = Boolean(monitoringEnabled);
   clearHistoryToggle.checked = Boolean(clearCompletedHistory);
-  concurrencyTargetEl.textContent = String(targetConcurrency);
+  concurrencyTargetEl.value = String(targetConcurrency);
 
   const items = await chrome.downloads.search({});
   const activeItems = items.filter(item => item.state === 'in_progress' && !item.paused);
@@ -37,6 +37,11 @@ async function refreshStats() {
 monitorToggle.addEventListener('change', async (event) => {
   const enabled = event.target.checked;
   await chrome.storage.local.set({ monitoringEnabled: enabled });
+  await refreshStats();
+});
+
+concurrencyTargetEl.addEventListener('change', async (event) => {
+  await chrome.storage.local.set({ targetConcurrency: Number(event.target.value) });
   await refreshStats();
 });
 
